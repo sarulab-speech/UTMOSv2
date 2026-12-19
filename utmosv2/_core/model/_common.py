@@ -5,9 +5,9 @@ import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING, TypeVar, overload
 
+import librosa
 import numpy as np
 import torch
-import torchaudio
 from torch.cuda.amp import autocast
 from tqdm import tqdm
 
@@ -195,11 +195,11 @@ class UTMOSv2ModelMixin(abc.ABC):
                     "`input_dir` is ignored when `data` is provided directly."
                 )
             if sr != self._cfg.sr:
-                data = torch.from_numpy(data) if isinstance(data, np.ndarray) else data
-                data = torchaudio.transforms.Resample(
-                    orig_freq=sr, new_freq=self._cfg.sr
-                ).to(data.device)(data)
-                assert data is not None  # for mypy
+                # The resampler that audio read from a file goes through, so that a clip
+                # scores the same whether it is given as a file or as an array.
+                if isinstance(data, torch.Tensor):
+                    data = data.cpu().numpy()
+                data = librosa.resample(data, orig_sr=sr, target_sr=self._cfg.sr)
             return InMemoryData(
                 data=data if isinstance(data, np.ndarray) else data.cpu().numpy(),
                 dataset_name=predict_dataset,

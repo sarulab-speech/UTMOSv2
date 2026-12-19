@@ -26,7 +26,6 @@ dependencies = [
     "tqdm>=4.66.4",
     "transformers>=4.42.4",
     "typing-extensions",
-    "torchaudio>=2.1.1",
 ]
 requires-python = ">=3.9"
 dynamic = ["version"]
